@@ -137,9 +137,8 @@ const REAR_COATING_PRICING: Record<string, number> = {
 const MIRROR_REC_LIST: Record<string, number> = {
   '大邁 M996': 12800,
   '快譯通 S95B': 14000,
-  '快譯通 S95A': 14000,
   '快譯通 S86': 12000,
-  'DOD T-one plus': 20000
+  'X898': 0
 };
 
 const DASHCAM_REC_LIST: Record<string, number> = {
@@ -973,7 +972,12 @@ export const PendingEditForm: React.FC<PendingEditFormProps> = ({
                   {row.isMirror ? (
                     <select name={row.field} className="form-control" value={formData[row.field as keyof Customer] as string || ''} onChange={handleChange}>
                       <option value="">請選擇機型</option>
-                      {Object.keys(MIRROR_REC_LIST).map(m => <option key={m} value={m}>{m}</option>)}
+                      {(() => {
+                        const current = formData[row.field as keyof Customer] as string || '';
+                        const base = Object.keys(MIRROR_REC_LIST);
+                        const options = current && current !== '其他' && !base.includes(current) ? [current, ...base] : base;
+                        return options.map(m => <option key={m} value={m}>{m}</option>);
+                      })()}
                       <option value="其他">其他 (手動輸入於規格)</option>
                     </select>
                   ) : row.isMod ? (

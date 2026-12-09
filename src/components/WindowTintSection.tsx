@@ -1,13 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import type { Customer } from '../types';
 import { 
   TINT_BRANDS, 
-  TINT_MODELS_BY_BRAND, 
-  TINT_PRESETS, 
-  getPresetsForModel, 
-  type TintPreset 
+  TINT_MODELS_BY_BRAND
 } from '../data/tintConfig';
-import { Sun, CheckCircle2, Sparkles } from 'lucide-react';
+import { Sun } from 'lucide-react';
 
 interface WindowTintSectionProps {
   formData: Partial<Customer>;
@@ -17,71 +14,11 @@ interface WindowTintSectionProps {
 
 export const WindowTintSection: React.FC<WindowTintSectionProps> = ({
   formData,
-  onChange,
-  carModel
+  onChange
 }) => {
-  const currentModelStr = carModel || formData.model || '';
-  const [selectedPresetId, setSelectedPresetId] = useState<string>('');
-  
-  // 自動偵測車款類別
-  const isM3 = currentModelStr.toLowerCase().includes('model 3') || currentModelStr.toLowerCase().includes('m3');
-  const isMY = currentModelStr.toLowerCase().includes('model y') || currentModelStr.toLowerCase().includes('my');
-  const availablePresets = getPresetsForModel(currentModelStr);
-
-  // 初始化反推快速選項
-  useEffect(() => {
-    if (formData.windowTintBrand) {
-      const matched = TINT_PRESETS.find(p => p.name === formData.windowTintBrand);
-      if (matched) {
-        setSelectedPresetId(matched.id);
-      }
-    }
-  }, [formData.windowTintBrand]);
-
-  // 當選擇快速選項套裝時
-  const handlePresetSelect = (presetId: string) => {
-    setSelectedPresetId(presetId);
-    if (!presetId) return;
-
-    const preset = TINT_PRESETS.find(p => p.id === presetId);
-    if (!preset) return;
-
-    const hasSunroof = !!formData.hasSunroof;
-    const price = hasSunroof ? preset.priceWithSunroof : preset.priceNoSunroof;
-
-    onChange({
-      windowTint: preset.brand,
-      windowTintBrand: preset.name,
-      windowTintPrice: price,
-      // 套用5部位預設品牌與型號
-      tintBrandFrontWind: preset.parts.frontWind.brand,
-      tintModelFrontWind: preset.parts.frontWind.model,
-
-      tintBrandFrontSeat: preset.parts.frontSeat.brand,
-      tintModelFrontSeat: preset.parts.frontSeat.model,
-
-      tintBrandRearSeat: preset.parts.rearSeat.brand,
-      tintModelRearSeat: preset.parts.rearSeat.model,
-
-      tintBrandRearWind: preset.parts.rearWind.brand,
-      tintModelRearWind: preset.parts.rearWind.model,
-
-      tintBrandSunroof: preset.parts.sunroof.brand,
-      tintModelSunroof: preset.parts.sunroof.model,
-    });
-  };
-
-  // 當勾選/取消天窗時，更新金額
+  // 當勾選/取消天窗時
   const handleSunroofToggle = (checked: boolean) => {
-    const updates: Partial<Customer> = { hasSunroof: checked };
-
-    if (selectedPresetId) {
-      const preset = TINT_PRESETS.find(p => p.id === selectedPresetId);
-      if (preset) {
-        updates.windowTintPrice = checked ? preset.priceWithSunroof : preset.priceNoSunroof;
-      }
-    }
-    onChange(updates);
+    onChange({ hasSunroof: checked });
   };
 
   // 部位更改
@@ -130,16 +67,11 @@ export const WindowTintSection: React.FC<WindowTintSectionProps> = ({
         boxSizing: 'border-box'
       }}
     >
-      {/* 標題與快速選項按鈕群 */}
+      {/* 標題與天窗勾選 */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Sun size={18} color="#2563eb" />
           <span style={{ fontWeight: '800', color: '#1e3a8a', fontSize: '0.95rem' }}>隔熱紙 - 施工與選用設定</span>
-          {(isM3 || isMY) && (
-            <span style={{ fontSize: '0.72rem', background: '#dbeafe', color: '#1e40af', padding: '2px 8px', borderRadius: '12px', fontWeight: 'bold' }}>
-              專屬 {isM3 ? 'Model 3' : 'Model Y'} 快速報價矩陣
-            </span>
-          )}
         </div>
 
         <label style={{ fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '6px', color: '#0369a1', cursor: 'pointer', fontWeight: '700' }}>
@@ -153,49 +85,18 @@ export const WindowTintSection: React.FC<WindowTintSectionProps> = ({
         </label>
       </div>
 
-      {/* 快速選項下拉選單 */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: '12px', alignItems: 'end', marginBottom: '14px' }}>
-        <div className="col-span-6">
-          <label className="form-label" style={{ fontWeight: '700', fontSize: '0.8rem', color: '#334155', display: 'flex', alignItems: 'center', gap: '4px' }}>
-            <Sparkles size={13} color="#f59e0b" />
-            快速配法套裝 (Model 3 / Model Y)
-          </label>
-          <select
-            className="form-control"
-            value={selectedPresetId}
-            onChange={(e) => handlePresetSelect(e.target.value)}
-            style={{ fontWeight: selectedPresetId ? '600' : 'normal', color: selectedPresetId ? '#1d4ed8' : '#334155' }}
-          >
-            <option value="">選擇官方經典套裝 (自動計算金額與規格)</option>
-            <optgroup label="Model 3 隔熱紙快速套裝">
-              {TINT_PRESETS.filter(p => p.carModel === 'Model 3').map(p => (
-                <option key={p.id} value={p.id}>
-                  [Model 3] {p.name} ({formData.hasSunroof ? `$${p.priceWithSunroof.toLocaleString()} 含天窗` : `$${p.priceNoSunroof.toLocaleString()} 不含天窗`})
-                </option>
-              ))}
-            </optgroup>
-            <optgroup label="Model Y 隔熱紙快速套裝">
-              {TINT_PRESETS.filter(p => p.carModel === 'Model Y').map(p => (
-                <option key={p.id} value={p.id}>
-                  [Model Y] {p.name} ({formData.hasSunroof ? `$${p.priceWithSunroof.toLocaleString()} 含天窗` : `$${p.priceNoSunroof.toLocaleString()} 不含天窗`})
-                </option>
-              ))}
-            </optgroup>
-          </select>
-        </div>
-
-        <div className="col-span-6">
-          <label className="form-label" style={{ fontWeight: '700', fontSize: '0.8rem', color: '#334155' }}>
-            自訂名稱 / 舊紀錄備註 (完整保留舊資料)
-          </label>
-          <input
-            type="text"
-            className="form-control"
-            placeholder="例如: RR+XC 或 自訂組合說明"
-            value={formData.windowTintCustomName || ''}
-            onChange={(e) => onChange({ windowTintCustomName: e.target.value })}
-          />
-        </div>
+      {/* 自訂名稱 / 舊紀錄備註 */}
+      <div style={{ marginBottom: '14px' }}>
+        <label className="form-label" style={{ fontWeight: '700', fontSize: '0.8rem', color: '#334155' }}>
+          自訂名稱 / 舊紀錄備註 (完整保留舊資料)
+        </label>
+        <input
+          type="text"
+          className="form-control"
+          placeholder="例如: RR+XC 或 自訂組合說明"
+          value={formData.windowTintCustomName || ''}
+          onChange={(e) => onChange({ windowTintCustomName: e.target.value })}
+        />
       </div>
 
       {/* 施工價格與進場時段 */}

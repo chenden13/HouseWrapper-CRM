@@ -26,9 +26,8 @@ const TINT_GROUPS: Record<string, string[]> = {
 const MIRROR_REC_LIST: Record<string, number> = {
   '大邁 M996': 12800,
   '快譯通 S95B': 14000,
-  '快譯通 S95A': 14000,
   '快譯通 S86': 12000,
-  'DOD T-one plus': 20000
+  'X898': 0
 };
 
 export const AccessoriesPage: React.FC<AccessoriesPageProps> = ({ 
@@ -561,7 +560,12 @@ export const AccessoriesPage: React.FC<AccessoriesPageProps> = ({
                     <label className="form-label">機型名稱</label>
                     <select name="digitalMirror" className="form-control" value={editFormData.digitalMirror || ''} onChange={handleFormChange}>
                       <option value="">不安排/請選擇</option>
-                      {Object.keys(MIRROR_REC_LIST).map(m => <option key={m} value={m}>{m}</option>)}
+                      {(() => {
+                        const current = editFormData.digitalMirror || '';
+                        const base = Object.keys(MIRROR_REC_LIST);
+                        const options = current && current !== '其他' && !base.includes(current) ? [current, ...base] : base;
+                        return options.map(m => <option key={m} value={m}>{m}</option>);
+                      })()}
                       <option value="其他">其他 (自訂輸入)</option>
                     </select>
                   </div>

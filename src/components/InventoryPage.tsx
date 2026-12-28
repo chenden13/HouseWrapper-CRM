@@ -26,7 +26,7 @@ interface ZoneConfigItem {
   getSlots?: (section: number) => number;
 }
 
-const ZONE_CONFIG: Record<'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G', ZoneConfigItem> = {
+const ZONE_CONFIG: Record<'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H', ZoneConfigItem> = {
   A: { sections: 3, slots: 20, name: '牆面 (A1~A3)' },
   B: { sections: 2, slots: 20, name: '靠牆兩層架 (B1~B2)' },
   C: { 
@@ -37,7 +37,8 @@ const ZONE_CONFIG: Record<'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G', ZoneConfigIte
   D: { sections: 8, slots: 50, name: '直立層架1 (D1~D8)' },
   E: { sections: 5, slots: 30, name: '直立層架2 (E1~E5)' },
   F: { sections: 5, slots: 30, name: '直立層架3 (F1~F5)' },
-  G: { sections: 1, slots: 30, name: '未拆區域 (全新)' }
+  G: { sections: 1, slots: 30, name: '未拆區域 (全新)' },
+  H: { sections: 10, slots: 30, name: '新購買鐵架 (H1~H10)' }
 };
 
 type ZoneKey = keyof typeof ZONE_CONFIG;
@@ -59,6 +60,11 @@ const getSubGroups = (zone: ZoneKey) => {
       { label: `${zone}1 ~ ${zone}4`, sections: [1, 2, 3, 4] },
       { label: `${zone}5 ~ ${zone}8`, sections: [5, 6, 7, 8] },
       { label: `${zone}9 ~ ${zone}12`, sections: [9, 10, 11, 12] }
+    ];
+  } else if (config.sections === 10) {
+    return [
+      { label: `${zone}1 ~ ${zone}5`, sections: [1, 2, 3, 4, 5] },
+      { label: `${zone}6 ~ ${zone}10`, sections: [6, 7, 8, 9, 10] }
     ];
   } else if (config.sections === 8) {
     return [
@@ -436,7 +442,7 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
 
               <div style={{ 
                 display: 'grid', 
-                gridTemplateColumns: `repeat(${Math.min((getSubGroups(activeZone)[activeSubGroupIndex] || getSubGroups(activeZone)[0])?.sections?.length || 1, 4)}, minmax(0, 1fr))`, 
+                gridTemplateColumns: `repeat(${Math.min((getSubGroups(activeZone)[activeSubGroupIndex] || getSubGroups(activeZone)[0])?.sections?.length || 1, 5)}, minmax(0, 1fr))`, 
                 gap: '14px',
                 width: '100%',
                 alignItems: 'flex-start',
